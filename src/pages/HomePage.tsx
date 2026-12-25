@@ -91,7 +91,7 @@ export default function HomePage() {
             {[
               { icon: '🔍', title: 'ค้นหาสินค้า', desc: 'พิมพ์ชื่อสินค้าที่ต้องการ' },
               { icon: '📍', title: 'เจอร้านใกล้คุณ', desc: 'ระบบแสดงร้านที่มีสินค้าพร้อมระยะทาง' },
-              { icon: '🛒', title: 'ไปซื้อได้เลย', desc: 'ดูราคา สต็อก แล้วไปร้านได้ทันที' },
+              { icon: '🛒', title: 'เลือกร้าน', desc: 'เทียบราคา สต็อก และคะแนนของแต่ละร้าน' },
             ].map((step, i) => (
               <div key={i} className="text-center">
                 <div className="text-4xl mb-3">{step.icon}</div>

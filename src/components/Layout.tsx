@@ -20,6 +20,12 @@ export default function Layout() {
         </div>
       </header>
 
+      {/* On every public page: nothing here is a real offer */}
+      <div role="note" className="bg-amber-50 border-b border-amber-300 px-4 py-2.5 text-center text-sm text-amber-800">
+        <strong className="font-semibold">ข้อมูลตัวอย่าง (sample data)</strong>{' '}
+        ร้านค้า ราคา สต็อก และคะแนนทั้งหมดแต่งขึ้น ไม่ใช่ร้านจริง
+      </div>
+
       {/* Content */}
       <main className="flex-1">
         <Outlet />
@@ -28,7 +34,7 @@ export default function Layout() {
       {/* Footer */}
       <footer className="bg-white border-t border-gray-100 py-6 mt-auto">
         <div className="max-w-5xl mx-auto px-4 text-center text-sm text-gray-400">
-          Find & Locate — เว็บต้นแบบ ร้านค้า ราคา และคะแนนเป็นข้อมูลตัวอย่าง ไม่ใช่ร้านจริง
+          Find & Locate — เว็บต้นแบบ ยังไม่ใช่บริการจริง
         </div>
       </footer>
     </div>

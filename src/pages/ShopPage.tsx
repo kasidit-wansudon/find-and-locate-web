@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import OfflineNotice from '../components/OfflineNotice'
+import SampleBadge from '../components/SampleBadge'
 import { ApiError, getShopDetail } from '../lib/api'
 
 export default function ShopPage() {
@@ -67,7 +68,8 @@ export default function ShopPage() {
                 </svg>
               )}
             </div>
-            {shop.name_en && <p className="text-sm text-gray-400 mb-2">{shop.name_en}</p>}
+            {shop.name_en && <p className="text-sm text-gray-400">{shop.name_en}</p>}
+            <div className="mb-2"><SampleBadge /></div>
             <p className="text-gray-600 mb-3">{[shop.address, shop.district].filter(Boolean).join(', ')}</p>
             <div className="flex flex-wrap gap-3 text-sm">
               {shop.phone && (
@@ -136,6 +138,12 @@ export default function ShopPage() {
       ) : (
         <p className="text-gray-400 text-center py-8">ยังไม่มีสินค้าในระบบ</p>
       )}
+
+      {/* POST /api/claims answers "closed" while there is no admin */}
+      <div className="card p-4 mt-6 text-sm text-gray-600">
+        <h2 className="font-semibold text-gray-800 mb-1">เป็นเจ้าของร้าน?</h2>
+        <p>ขณะนี้ปิดรับคำขอยืนยันเจ้าของร้าน เว็บนี้เป็นต้นแบบและไม่รับอีเมลหรือข้อมูลส่วนตัว</p>
+      </div>
     </div>
   )
 }

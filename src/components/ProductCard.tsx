@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import SampleBadge from './SampleBadge'
 import type { SearchResult } from '../lib/api'
 
 export default function ProductCard({ result }: { result: SearchResult }) {
@@ -58,6 +59,7 @@ export default function ProductCard({ result }: { result: SearchResult }) {
                   )}
                 </div>
                 <p className="text-sm text-gray-500 truncate">{shop.district}</p>
+                <SampleBadge />
               </div>
               <div className="text-right shrink-0 ml-3">
                 {!!shop.google_rating && (
