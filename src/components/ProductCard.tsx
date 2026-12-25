@@ -60,7 +60,7 @@ export default function ProductCard({ result }: { result: SearchResult }) {
                 <p className="text-sm text-gray-500 truncate">{shop.district}</p>
               </div>
               <div className="text-right shrink-0 ml-3">
-                {shop.google_rating && (
+                {!!shop.google_rating && (
                   <div className="flex items-center gap-1 text-sm">
                     <span className="text-yellow-500">★</span>
                     <span className="text-gray-600">{shop.google_rating.toFixed(1)}</span>

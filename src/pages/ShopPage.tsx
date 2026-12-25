@@ -1,22 +1,26 @@
 import { useState, useEffect } from 'react'
 import { useParams, Link } from 'react-router-dom'
-import { getShopDetail } from '../lib/api'
+import OfflineNotice from '../components/OfflineNotice'
+import { ApiError, getShopDetail } from '../lib/api'
 
 export default function ShopPage() {
   const { id } = useParams<{ id: string }>()
   const [shop, setShop] = useState<any>(null)
   const [products, setProducts] = useState<any[]>([])
   const [loading, setLoading] = useState(true)
+  const [offline, setOffline] = useState(false)
 
   useEffect(() => {
     if (!id) return
     setLoading(true)
+    setOffline(false)
+    setShop(null)
     getShopDetail(id)
       .then(res => {
         setShop(res.data.shop)
         setProducts(res.data.products || [])
       })
-      .catch(() => {})
+      .catch(e => setOffline(!(e instanceof ApiError && e.status === 404)))
       .finally(() => setLoading(false))
   }, [id])
 
@@ -26,6 +30,10 @@ export default function ShopPage() {
         <div className="w-10 h-10 border-4 border-primary-200 border-t-primary-600 rounded-full animate-spin" />
       </div>
     )
+  }
+
+  if (offline) {
+    return <div className="px-4 py-20"><OfflineNotice /></div>
   }
 
   if (!shop) {
@@ -53,14 +61,14 @@ export default function ShopPage() {
           <div>
             <div className="flex items-center gap-2 mb-1">
               <h1 className="text-2xl font-bold text-gray-900">{shop.name}</h1>
-              {shop.is_verified && (
+              {!!shop.is_verified && (
                 <svg className="w-5 h-5 text-blue-500" fill="currentColor" viewBox="0 0 20 20">
                   <path fillRule="evenodd" d="M6.267 3.455a3.066 3.066 0 001.745-.723 3.066 3.066 0 013.976 0 3.066 3.066 0 001.745.723 3.066 3.066 0 012.812 2.812c.051.643.304 1.254.723 1.745a3.066 3.066 0 010 3.976 3.066 3.066 0 00-.723 1.745 3.066 3.066 0 01-2.812 2.812 3.066 3.066 0 00-1.745.723 3.066 3.066 0 01-3.976 0 3.066 3.066 0 00-1.745-.723 3.066 3.066 0 01-2.812-2.812 3.066 3.066 0 00-.723-1.745 3.066 3.066 0 010-3.976 3.066 3.066 0 00.723-1.745 3.066 3.066 0 012.812-2.812zm7.44 5.252a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
                 </svg>
               )}
             </div>
             {shop.name_en && <p className="text-sm text-gray-400 mb-2">{shop.name_en}</p>}
-            <p className="text-gray-600 mb-3">{shop.address}, {shop.district}</p>
+            <p className="text-gray-600 mb-3">{[shop.address, shop.district].filter(Boolean).join(', ')}</p>
             <div className="flex flex-wrap gap-3 text-sm">
               {shop.phone && (
                 <a href={`tel:${shop.phone}`} className="flex items-center gap-1 text-primary-600 hover:underline">
@@ -75,7 +83,7 @@ export default function ShopPage() {
             </div>
           </div>
           <div className="text-right shrink-0">
-            {shop.google_rating && (
+            {!!shop.google_rating && (
               <div className="flex items-center gap-1 text-lg">
                 <span className="text-yellow-500">★</span>
                 <span className="font-semibold">{shop.google_rating.toFixed(1)}</span>

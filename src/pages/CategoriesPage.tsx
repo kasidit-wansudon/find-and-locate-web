@@ -1,15 +1,17 @@
 import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
+import OfflineNotice from '../components/OfflineNotice'
 import { getCategories, type Category } from '../lib/api'
 
 export default function CategoriesPage() {
   const [categories, setCategories] = useState<Category[]>([])
   const [loading, setLoading] = useState(true)
+  const [offline, setOffline] = useState(false)
 
   useEffect(() => {
     getCategories()
       .then(r => setCategories(r.data || []))
-      .catch(() => {})
+      .catch(() => setOffline(true))
       .finally(() => setLoading(false))
   }, [])
 
@@ -39,7 +41,9 @@ export default function CategoriesPage() {
         ))}
       </div>
 
-      {categories.length === 0 && (
+      {offline && <OfflineNotice />}
+
+      {!offline && categories.length === 0 && (
         <div className="text-center py-20 text-gray-400">
           ยังไม่มีหมวดหมู่สินค้า
         </div>

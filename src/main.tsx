@@ -9,6 +9,7 @@ import HomePage from './pages/HomePage'
 import SearchPage from './pages/SearchPage'
 import ShopPage from './pages/ShopPage'
 import CategoriesPage from './pages/CategoriesPage'
+import NotFoundPage from './pages/NotFoundPage'
 
 // Admin
 import AdminLayout from './components/AdminLayout'
@@ -29,6 +30,7 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
           <Route path="/search" element={<SearchPage />} />
           <Route path="/shop/:id" element={<ShopPage />} />
           <Route path="/categories" element={<CategoriesPage />} />
+          <Route path="*" element={<NotFoundPage />} />
         </Route>
 
         {/* Admin login (standalone, no sidebar) */}

@@ -28,7 +28,7 @@ export default function Layout() {
       {/* Footer */}
       <footer className="bg-white border-t border-gray-100 py-6 mt-auto">
         <div className="max-w-5xl mx-auto px-4 text-center text-sm text-gray-400">
-          Find & Locate — ค้นหาสินค้าจากร้านค้าใกล้คุณ
+          Find & Locate — เว็บต้นแบบ ร้านค้า ราคา และคะแนนเป็นข้อมูลตัวอย่าง ไม่ใช่ร้านจริง
         </div>
       </footer>
     </div>

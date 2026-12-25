@@ -7,7 +7,7 @@ export default defineConfig({
     port: 3000,
     proxy: {
       '/api': {
-        target: 'https://find-and-locate.kasidit-wansudon.workers.dev',
+        target: 'http://localhost:8787',
         changeOrigin: true,
       },
     },

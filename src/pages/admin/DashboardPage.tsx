@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { getAdminStats } from '../../lib/adminApi'
+import { getAdminStats, showError } from '../../lib/adminApi'
 
 interface Stats {
   shops: number
@@ -38,7 +38,7 @@ export default function DashboardPage() {
   useEffect(() => {
     getAdminStats()
       .then(res => setStats(res.data))
-      .catch(() => {})
+      .catch(showError)
       .finally(() => setLoading(false))
   }, [])
 

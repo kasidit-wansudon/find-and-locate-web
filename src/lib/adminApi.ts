@@ -1,6 +1,6 @@
-const API_BASE = import.meta.env.PROD
-  ? 'https://find-and-locate.kasidit-wans.workers.dev/api/admin'
-  : '/api/admin';
+import { API_BASE as PUBLIC_BASE } from './api';
+
+const API_BASE = `${PUBLIC_BASE}/admin`;
 
 function getToken() {
   return localStorage.getItem('admin_token') || '';
@@ -25,6 +25,12 @@ async function fetchAdmin<T>(path: string, opts?: RequestInit): Promise<T> {
     throw new Error(err.error || `API error ${res.status}`);
   }
   return res.json();
+}
+
+/** Tells the admin that something was not loaded or saved (a lost login goes to the login page instead) */
+export function showError(e: unknown) {
+  if (e instanceof Error && e.message === 'Unauthorized') return;
+  window.alert(`ไม่สำเร็จ: ${e instanceof Error ? e.message : e}`);
 }
 
 // ─── Auth ───────────────────────────────────────────────────────────────────
@@ -61,8 +67,8 @@ export async function getAdminStats() {
 
 // ─── Shops ───────────────────────────────────────────────────────────────────
 
-export async function adminGetShops(page = 1, q = '') {
-  return fetchAdmin<any>(`/shops?page=${page}&per_page=20&q=${encodeURIComponent(q)}`);
+export async function adminGetShops(page = 1, q = '', perPage = 20) {
+  return fetchAdmin<any>(`/shops?page=${page}&per_page=${perPage}&q=${encodeURIComponent(q)}`);
 }
 
 export async function adminCreateShop(data: any) {
@@ -131,6 +137,6 @@ export async function adminGetClaims(status = 'pending') {
   return fetchAdmin<any>(`/claims?status=${status}`);
 }
 
-export async function adminUpdateClaim(id: string, status: 'approved' | 'rejected') {
+export async function adminUpdateClaim(id: string, status: 'verified' | 'rejected') {
   return fetchAdmin<any>(`/claims/${id}`, { method: 'PUT', body: JSON.stringify({ status }) });
 }

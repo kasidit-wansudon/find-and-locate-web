@@ -1,11 +1,14 @@
 import { useEffect, useState } from 'react'
-import { adminGetClaims, adminUpdateClaim } from '../../lib/adminApi'
+import { adminGetClaims, adminUpdateClaim, showError } from '../../lib/adminApi'
 
 const STATUSES = [
   { value: 'pending', label: '⏳ รอตรวจสอบ' },
-  { value: 'approved', label: '✅ อนุมัติแล้ว' },
+  { value: 'verified', label: '✅ อนุมัติแล้ว' },
   { value: 'rejected', label: '❌ ปฏิเสธ' },
 ]
+
+/** The database writes UTC as "2026-01-31 12:00:00", without a time zone */
+const localTime = (utc: string) => new Date(utc.replace(' ', 'T') + 'Z').toLocaleString('th-TH')
 
 export default function ClaimsAdminPage() {
   const [claims, setClaims] = useState<any[]>([])
@@ -18,18 +21,18 @@ export default function ClaimsAdminPage() {
     try {
       const res = await adminGetClaims(status)
       setClaims(res.data || [])
-    } catch { }
+    } catch (e) { showError(e) }
     setLoading(false)
   }
 
   useEffect(() => { load() }, [status])
 
-  async function handleUpdate(id: string, newStatus: 'approved' | 'rejected') {
+  async function handleUpdate(id: string, newStatus: 'verified' | 'rejected') {
     setUpdating(id)
     try {
       await adminUpdateClaim(id, newStatus)
       load()
-    } catch { }
+    } catch (e) { showError(e) }
     setUpdating(null)
   }
 
@@ -41,7 +44,7 @@ export default function ClaimsAdminPage() {
       </div>
 
       {/* Status tabs */}
-      <div className="flex gap-2 mb-5">
+      <div className="flex flex-wrap gap-2 mb-5">
         {STATUSES.map(s => (
           <button
             key={s.value}
@@ -74,7 +77,7 @@ export default function ClaimsAdminPage() {
                 <div className="flex-1">
                   <div className="flex items-center gap-2 mb-1">
                     <span className="font-semibold text-gray-800">{claim.shop_name}</span>
-                    {claim.status === 'approved' && <span className="text-xs bg-green-100 text-green-700 px-2 py-0.5 rounded-full">✓ Verified</span>}
+                    {claim.status === 'verified' && <span className="text-xs bg-green-100 text-green-700 px-2 py-0.5 rounded-full">✓ Verified</span>}
                     {claim.status === 'rejected' && <span className="text-xs bg-red-100 text-red-700 px-2 py-0.5 rounded-full">✕ Rejected</span>}
                     {claim.status === 'pending' && <span className="text-xs bg-yellow-100 text-yellow-700 px-2 py-0.5 rounded-full">⏳ Pending</span>}
                   </div>
@@ -82,15 +85,15 @@ export default function ClaimsAdminPage() {
                     <span className="font-medium">อีเมล:</span> {claim.email}
                   </div>
                   <div className="text-xs text-gray-400 mt-1">
-                    ส่งเมื่อ: {new Date(claim.claimed_at).toLocaleString('th-TH')}
-                    {claim.verified_at && ` · ตรวจสอบ: ${new Date(claim.verified_at).toLocaleString('th-TH')}`}
+                    ส่งเมื่อ: {localTime(claim.claimed_at)}
+                    {claim.verified_at && ` · ตรวจสอบ: ${localTime(claim.verified_at)}`}
                   </div>
                 </div>
 
                 {claim.status === 'pending' && (
                   <div className="flex gap-2 flex-shrink-0">
                     <button
-                      onClick={() => handleUpdate(claim.id, 'approved')}
+                      onClick={() => handleUpdate(claim.id, 'verified')}
                       disabled={updating === claim.id}
                       className="px-3 py-1.5 bg-green-600 text-white text-xs rounded-lg hover:bg-green-700 disabled:opacity-60"
                     >

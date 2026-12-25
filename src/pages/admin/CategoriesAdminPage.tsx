@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { adminGetCategories, adminCreateCategory, adminUpdateCategory, adminDeleteCategory } from '../../lib/adminApi'
+import { adminGetCategories, adminCreateCategory, adminUpdateCategory, adminDeleteCategory, showError } from '../../lib/adminApi'
 
 const EMPTY_CAT = { name: '', name_en: '', icon: '', parent_id: '' }
 
@@ -16,7 +16,7 @@ export default function CategoriesAdminPage() {
     try {
       const res = await adminGetCategories()
       setCats(res.data || [])
-    } catch { }
+    } catch (e) { showError(e) }
     setLoading(false)
   }
 
@@ -35,7 +35,7 @@ export default function CategoriesAdminPage() {
   }
 
   async function handleDelete(id: string) {
-    try { await adminDeleteCategory(id); load() } catch { }
+    try { await adminDeleteCategory(id); load() } catch (e) { showError(e) }
     setDeleteConfirm(null)
   }
 

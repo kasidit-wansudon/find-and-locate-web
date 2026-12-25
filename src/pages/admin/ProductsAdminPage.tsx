@@ -3,6 +3,7 @@ import {
   adminGetProducts, adminCreateProduct, adminUpdateProduct, adminDeleteProduct,
   adminGetProductInventory, adminUpdateInventory, adminCreateInventory,
   adminGetCategories,
+  showError,
 } from '../../lib/adminApi'
 import { adminGetShops } from '../../lib/adminApi'
 
@@ -26,7 +27,7 @@ export default function ProductsAdminPage() {
   // Inventory panel
   const [invPanel, setInvPanel] = useState<{ open: boolean; product: any; items: any[] }>({ open: false, product: null, items: [] })
   const [invLoading, setInvLoading] = useState(false)
-  const [newInv, setNewInv] = useState({ shop_id: '', price: '', price_unit: 'บาท', in_stock: true, stock_quantity: '' })
+  const [newInv, setNewInv] = useState({ shop_id: '', price: '', price_unit: 'ชิ้น', in_stock: true, stock_quantity: '' })
   const [invSaving, setInvSaving] = useState(false)
 
   const loadProducts = useCallback(async () => {
@@ -35,7 +36,7 @@ export default function ProductsAdminPage() {
       const res = await adminGetProducts(page, q)
       setProducts(res.data || [])
       setTotal(res.meta?.total || 0)
-    } catch { }
+    } catch (e) { showError(e) }
     setLoading(false)
   }, [page, q])
 
@@ -43,7 +44,7 @@ export default function ProductsAdminPage() {
 
   useEffect(() => {
     adminGetCategories().then(r => setCategories(r.data || [])).catch(() => {})
-    adminGetShops(1, '').then(r => setShops(r.data || [])).catch(() => {})
+    adminGetShops(1, '', 100).then(r => setShops(r.data || [])).catch(() => {})
   }, [])
 
   async function openInventory(product: any) {
@@ -52,7 +53,7 @@ export default function ProductsAdminPage() {
     try {
       const res = await adminGetProductInventory(product.id)
       setInvPanel(p => ({ ...p, items: res.data || [] }))
-    } catch { }
+    } catch (e) { showError(e) }
     setInvLoading(false)
   }
 
@@ -61,7 +62,7 @@ export default function ProductsAdminPage() {
     setInvPanel(p => ({ ...p, items: p.items.map(i => i.id === inv.id ? updated : i) }))
     try {
       await adminUpdateInventory(inv.id, updated)
-    } catch { }
+    } catch (e) { showError(e) }
   }
 
   async function handleAddInventory() {
@@ -75,10 +76,10 @@ export default function ProductsAdminPage() {
         in_stock: newInv.in_stock,
         stock_quantity: newInv.stock_quantity ? parseInt(newInv.stock_quantity) : null,
       })
-      setNewInv({ shop_id: '', price: '', price_unit: 'บาท', in_stock: true, stock_quantity: '' })
+      setNewInv({ shop_id: '', price: '', price_unit: 'ชิ้น', in_stock: true, stock_quantity: '' })
       const res = await adminGetProductInventory(invPanel.product?.id)
       setInvPanel(p => ({ ...p, items: res.data || [] }))
-    } catch { }
+    } catch (e) { showError(e) }
     setInvSaving(false)
   }
 
@@ -94,7 +95,7 @@ export default function ProductsAdminPage() {
   }
 
   async function handleDelete(id: string) {
-    try { await adminDeleteProduct(id); loadProducts() } catch { }
+    try { await adminDeleteProduct(id); loadProducts() } catch (e) { showError(e) }
     setDeleteConfirm(null)
   }
 
@@ -291,6 +292,11 @@ export default function ProductsAdminPage() {
                   <div>
                     <label className="text-xs text-gray-500">ราคา (บาท)</label>
                     <input type="number" value={newInv.price} onChange={e => setNewInv(n => ({ ...n, price: e.target.value }))}
+                      className="w-full border border-gray-200 rounded-lg px-2 py-1.5 text-sm focus:outline-none" />
+                  </div>
+                  <div>
+                    <label className="text-xs text-gray-500">ต่อหน่วย</label>
+                    <input type="text" value={newInv.price_unit} onChange={e => setNewInv(n => ({ ...n, price_unit: e.target.value }))}
                       className="w-full border border-gray-200 rounded-lg px-2 py-1.5 text-sm focus:outline-none" />
                   </div>
                   <div>

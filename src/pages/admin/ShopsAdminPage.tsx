@@ -1,5 +1,5 @@
 import { useEffect, useState, useCallback } from 'react'
-import { adminGetShops, adminCreateShop, adminUpdateShop, adminDeleteShop } from '../../lib/adminApi'
+import { adminGetShops, adminCreateShop, adminUpdateShop, adminDeleteShop, showError } from '../../lib/adminApi'
 
 const EMPTY_SHOP = {
   name: '', name_en: '', address: '', district: '', province: 'กรุงเทพ',
@@ -23,7 +23,7 @@ export default function ShopsAdminPage() {
       const res = await adminGetShops(page, q)
       setShops(res.data || [])
       setTotal(res.meta?.total || 0)
-    } catch { }
+    } catch (e) { showError(e) }
     setLoading(false)
   }, [page, q])
 
@@ -62,7 +62,7 @@ export default function ShopsAdminPage() {
   }
 
   async function handleDelete(id: string) {
-    try { await adminDeleteShop(id); loadShops() } catch { }
+    try { await adminDeleteShop(id); loadShops() } catch (e) { showError(e) }
     setDeleteConfirm(null)
   }
 

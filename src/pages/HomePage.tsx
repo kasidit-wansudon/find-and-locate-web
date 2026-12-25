@@ -1,14 +1,17 @@
 import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import SearchBar from '../components/SearchBar'
+import OfflineNotice from '../components/OfflineNotice'
 import { getCategories, getTrending, type Category } from '../lib/api'
 
 export default function HomePage() {
   const [categories, setCategories] = useState<Category[]>([])
   const [trending, setTrending] = useState<{ query: string; count: number }[]>([])
 
+  const [offline, setOffline] = useState(false)
+
   useEffect(() => {
-    getCategories().then(r => setCategories(r.data || [])).catch(() => {})
+    getCategories().then(r => setCategories(r.data || [])).catch(() => setOffline(true))
     getTrending().then(r => setTrending(r.data || [])).catch(() => {})
   }, [])
 
@@ -44,6 +47,7 @@ export default function HomePage() {
           <h2 className="text-xl font-semibold text-gray-900">หมวดหมู่สินค้า</h2>
           <Link to="/categories" className="text-sm text-primary-600 hover:text-primary-700">ดูทั้งหมด →</Link>
         </div>
+        {offline && <OfflineNotice />}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
           {categories.map(cat => (
             <Link

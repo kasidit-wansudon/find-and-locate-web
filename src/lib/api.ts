@@ -1,10 +1,15 @@
-const API_BASE = import.meta.env.PROD
-  ? 'https://find-and-locate.kasidit-wans.workers.dev/api'
-  : '/api';
+// Other address: VITE_API_URL=https://... npm run build
+const API_ORIGIN = import.meta.env.VITE_API_URL
+  ?? (import.meta.env.PROD ? 'https://find-and-locate.kasidit-wans.workers.dev' : '');
+export const API_BASE = `${API_ORIGIN}/api`;
+
+export class ApiError extends Error {
+  constructor(public status: number) { super(`API error: ${status}`); }
+}
 
 async function fetchApi<T>(path: string): Promise<T> {
   const res = await fetch(`${API_BASE}${path}`);
-  if (!res.ok) throw new Error(`API error: ${res.status}`);
+  if (!res.ok) throw new ApiError(res.status);
   return res.json();
 }
 
@@ -72,8 +77,8 @@ export async function searchProducts(q: string, opts?: {
   sort?: string; page?: number;
 }) {
   const params = new URLSearchParams({ q });
-  if (opts?.lat) params.set('lat', String(opts.lat));
-  if (opts?.lng) params.set('lng', String(opts.lng));
+  if (opts?.lat !== undefined) params.set('lat', String(opts.lat));
+  if (opts?.lng !== undefined) params.set('lng', String(opts.lng));
   if (opts?.category) params.set('category', opts.category);
   if (opts?.district) params.set('district', opts.district);
   if (opts?.sort) params.set('sort', opts.sort);
