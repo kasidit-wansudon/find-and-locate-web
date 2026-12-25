@@ -1,4 +1,4 @@
-// The way of a visitor, in the installed Google Chrome, on a phone and on a computer:
+// The way of a visitor, in Google Chrome or the browser at CHROME_PATH, on a phone and on a computer:
 //   npm test                                     the page of `npm run dev`, with the API beside it
 //   npm test -- https://find.kasidit-wans.com    the page online
 // It only reads, but its searches count for the trending list. SHOTS=folder keeps pictures.
@@ -10,7 +10,7 @@ const LADPRAO = { latitude: 13.805, longitude: 100.569 } // where the sample sho
 const RAMA_9 = { latitude: 13.757, longitude: 100.565 } // shop-004
 const SAMPLE = 'ข้อมูลตัวอย่าง'
 
-const browser = await chromium.launch({ channel: 'chrome' })
+const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : { channel: 'chrome' })
 try {
   for (const viewport of [{ width: 390, height: 844 }, { width: 1440, height: 900 }]) {
     const size = `${viewport.width}px`
@@ -92,6 +92,16 @@ try {
     assert.deepEqual(denied.problems, [])
     await denied.context.close()
     console.log(`ok ${size} without location`)
+
+    // As long as the browser's question is not answered, the page says what it waits for
+    const waiting = await open({})
+    await waiting.page.addInitScript(() => { Geolocation.prototype.getCurrentPosition = () => {} })
+    await waiting.page.goto(`${url}/search?q=LED`)
+    await waiting.page.getByText('กรุณาอนุญาตตำแหน่ง').waitFor()
+    assert.equal(await waiting.page.getByText('กำลังค้นหา').count(), 0)
+    assert.deepEqual(waiting.problems, [])
+    await waiting.context.close()
+    console.log(`ok ${size} question for the location not answered`)
   }
 } finally {
   await browser.close()

@@ -18,14 +18,14 @@ npm run build    # type check and dist/
 
 ## Test
 
-With the API and `npm run dev` running, and Google Chrome installed:
+With the API and `npm run dev` running, and Google Chrome installed (or `CHROME_PATH` set to another Chrome or Chromium):
 
 ```sh
 npm test                                     # http://localhost:3000
 npm test -- https://find.kasidit-wans.com    # the page online
 ```
 
-It goes the way of a visitor at 390 and 1440 pixels: start page, suggestion, results by distance and by price, shop, category, an empty result, and no permission for the location. It expects the untouched sample data. The admin area has no automatic test here; its rules are tested in the API.
+It goes the way of a visitor at 390 and 1440 pixels: start page, suggestion, results by distance and by price, shop, category, an empty result, no permission for the location, and a question for the location that nobody answers. It expects the untouched sample data. The admin area has no automatic test here; its rules are tested in the API.
 
 ## Publish
 
@@ -33,6 +33,6 @@ Every push to `main` builds the page and publishes it to Cloudflare Pages (`.git
 
 ## Good to know
 
-- The search needs the location of the visitor and shows nothing without it. That is on purpose: the page is about shops nearby. The API uses the location for the distance and does not keep it.
+- The search needs the location of the visitor and shows nothing without it; until the visitor answers the browser's question, the page says what it waits for. That is on purpose: the page is about shops nearby. The API uses the location for the distance and does not keep it.
 - "Claim my shop" is closed, and there is no form for it. The page says so on every shop.
 - With real shops the notice in `src/components/Layout.tsx` and `SampleBadge` have to go.

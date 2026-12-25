@@ -82,7 +82,7 @@ export default function SearchPage() {
         <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
           <div className="text-sm text-gray-500">
             {loading ? (
-              'กำลังค้นหา...'
+              geo.loading ? 'กำลังรอตำแหน่ง...' : 'กำลังค้นหา...'
             ) : (
               <>พบ <span className="font-semibold text-gray-800">{total}</span> รายการ {category && <>ในหมวด <span className="text-primary-600">{category}</span></>} {query && <>สำหรับ "<span className="text-primary-600">{query}</span>"</>}</>
             )}
@@ -108,7 +108,16 @@ export default function SearchPage() {
       ) : loading ? (
         <div className="flex flex-col items-center py-20">
           <div className="w-10 h-10 border-4 border-primary-200 border-t-primary-600 rounded-full animate-spin mb-4" />
-          <p className="text-gray-400">กำลังค้นหาร้านค้า...</p>
+          {geo.loading ? (
+            // Lasts until the visitor answers the browser, which may be never
+            <div className="text-center">
+              <p className="text-gray-600 mb-1">กำลังรอตำแหน่งของคุณ...</p>
+              <p className="text-sm text-gray-500">ถ้าเบราว์เซอร์ถาม กรุณาอนุญาตตำแหน่งเพื่อค้นหาร้านค้าใกล้คุณ</p>
+              <p className="text-sm text-gray-500">ถ้าไม่เห็นคำถาม ให้รีเฟรชหน้านี้</p>
+            </div>
+          ) : (
+            <p className="text-gray-400">กำลังค้นหาร้านค้า...</p>
+          )}
         </div>
       ) : results.length > 0 ? (
         <div className="grid gap-4 sm:grid-cols-2">
